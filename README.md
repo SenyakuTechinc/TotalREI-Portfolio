@@ -68,3 +68,9 @@ Open [the dashboard](http://localhost:3000/dashboard). The API runs on port 4000
 ## Verification
 
 Use the [verification instructions](docs/verification.md) to run the database and browser suites. This portfolio snapshot is for local evaluation. Deployment automation, internal planning files and live webhook setup have been omitted.
+
+## License
+
+Recruiters and engineering teams can explore the source code, run the demo locally with synthetic data, and use the [test suite](docs/verification.md) to evaluate the application.
+
+See the [license for this version](LICENSE) for terms covering use, modification, redistribution, and commercial use. Third-party dependencies retain their own licenses.
