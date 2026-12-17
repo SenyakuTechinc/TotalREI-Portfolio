@@ -1,0 +1,55 @@
+{
+  "name": "totalrei",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TotalREI portfolio demo for real estate acquisition workflows using synthetic data.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @totalrei/api\" \"npm run dev -w @totalrei/web\"",
+    "dev:api": "npm run dev -w @totalrei/api",
+    "dev:web": "npm run dev -w @totalrei/web",
+    "build": "npm run build -w @totalrei/api && npm run build -w @totalrei/web",
+    "typecheck": "npm run typecheck -w @totalrei/api && npm run typecheck -w @totalrei/web",
+    "test": "vitest run",
+    "test:api": "vitest run apps/api/src",
+    "test:integration": "vitest run apps/api/test",
+    "test:e2e": "playwright test",
+    "db:generate": "prisma generate --schema packages/database/prisma/schema.prisma",
+    "db:push": "prisma db push --schema packages/database/prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --name dev --schema packages/database/prisma/schema.prisma",
+    "db:migrate:deploy": "prisma migrate deploy --schema packages/database/prisma/schema.prisma",
+    "db:seed": "tsx packages/database/prisma/seed.ts"
+  },
+  "devDependencies": {
+    "@nestjs/testing": "^11.1.24",
+    "@playwright/test": "^1.60.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.15.30",
+    "@types/supertest": "^7.2.0",
+    "concurrently": "^9.1.2",
+    "prisma": "^6.9.0",
+    "supertest": "^7.2.2",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vitest": "^4.1.8"
+  },
+  "dependencies": {
+    "jose": "^6.2.3"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.35"
+    },
+    "@nestjs/cli": {
+      "glob": "^14.0.6"
+    },
+    "brace-expansion@1": "^1.1.21",
+    "@prisma/config": {
+      "deepmerge-ts": "^8.0.0",
+      "effect": "^3.22.1"
+    }
+  }
+}

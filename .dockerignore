@@ -1,0 +1,15 @@
+.git
+node_modules
+.next
+dist
+coverage
+test-results
+playwright-report
+storage
+*.log
+.env
+.env.local
+.env.*.local
+apps/**/.next
+apps/**/dist
+apps/**/tsconfig.tsbuildinfo

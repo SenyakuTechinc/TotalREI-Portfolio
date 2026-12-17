@@ -1,0 +1,11 @@
+{
+  "name": "@totalrei/database",
+  "version": "0.1.0",
+  "private": true,
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.9.0"
+  }
+}

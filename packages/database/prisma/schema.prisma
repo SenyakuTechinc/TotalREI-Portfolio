@@ -1,0 +1,1902 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MANAGER
+  ACQUISITIONS_MANAGER
+  ACQUISITION_REP
+  FIELD_REP
+  DISPOSITION_MANAGER
+  VIEWER
+}
+
+enum LeadStatus {
+  NEW
+  SKIP_TRACED
+  CONTACTED
+  INTERESTED
+  APPOINTMENT_SET
+  OFFER_MADE
+  CONTRACT_SENT
+  UNDER_CONTRACT
+  CLOSED
+  DEAD
+}
+
+enum LeadQualification {
+  COLD
+  WARM
+  HOT
+  HIGH_POTENTIAL
+}
+
+enum ContactType {
+  PHONE
+  EMAIL
+  MAILING_ADDRESS
+}
+
+enum ActivityType {
+  NOTE
+  CALL
+  STATUS_CHANGE
+  SCORE_UPDATED
+  MAO_CALCULATED
+  CONTRACT_CREATED
+  FILE_UPLOADED
+  AI_SUMMARY
+  FOLLOW_UP_CREATED
+}
+
+enum CallDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum CallStatus {
+  QUEUED
+  RINGING
+  IN_PROGRESS
+  COMPLETED
+  FAILED
+  BUSY
+  NO_ANSWER
+  CANCELED
+}
+
+enum CallDisposition {
+  NO_ANSWER
+  LEFT_VOICEMAIL
+  WRONG_NUMBER
+  NOT_INTERESTED
+  INTERESTED
+  CALL_BACK
+  APPOINTMENT_SET
+  OFFER_DISCUSSION
+  DEAD_LEAD
+}
+
+enum TaskStatus {
+  OPEN
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ContractTemplateType {
+  PURCHASE_AGREEMENT
+  ASSIGNMENT_CONTRACT
+  OFFER_LETTER
+  DISCLOSURE
+}
+
+enum ContractDraftStatus {
+  DRAFT
+  SENT
+  SIGNED
+  VOIDED
+}
+
+enum AnalyticsEventType {
+  LEAD_CREATED
+  LEAD_IMPORTED
+  LEAD_STATUS_CHANGED
+  LEAD_SCORE_UPDATED
+  CALL_LOGGED
+  CALL_COMPLETED
+  FOLLOW_UP_CREATED
+  FOLLOW_UP_COMPLETED
+  MAO_CALCULATED
+  COMP_ADDED
+  CONTRACT_DRAFTED
+  CONTRACT_SENT
+  CONTRACT_SIGNED
+  FILE_UPLOADED
+}
+
+enum ComplianceType {
+  DNC_CHECK
+  CALL_RECORDING_CONSENT
+  SMS_OPT_IN
+  SMS_OPT_OUT
+  WHOLESALE_DISCLOSURE
+  AI_VOICE_DISCLOSURE
+  CONTRACT_DISCLOSURE
+}
+
+enum IntegrationEventStatus {
+  PENDING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+enum VoiceIntakeStatus {
+  RECEIVED
+  REVIEW_REQUIRED
+  LEAD_CREATED
+}
+
+enum NotificationChannel {
+  SMS
+  EMAIL
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum DealStatus {
+  DRAFT
+  ANALYZING
+  OFFER_READY
+  OFFER_SENT
+  UNDER_CONTRACT
+  DISPOSITION
+  CLOSED
+  DEAD
+}
+
+enum OfferStatus {
+  DRAFT
+  PENDING_APPROVAL
+  SENT
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum MediaAssetKind {
+  PHOTO
+  VIDEO
+  DOCUMENT
+  AUDIO
+  OTHER
+}
+
+enum UploadSessionStatus {
+  PENDING
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum MediaRequestStatus {
+  DRAFT
+  SENT
+  OPENED
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum MediaAnalysisStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum DispositionCampaignStatus {
+  DRAFT
+  SENDING
+  SENT
+  PAUSED
+  COMPLETED
+}
+
+enum InvestorPacketStatus {
+  DRAFT
+  GENERATED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum InvestorPacketEventType {
+  CREATED
+  SENT
+  OPENED
+  CLICKED
+  INTERESTED
+  DOWNLOADED
+}
+
+model Organization {
+  id                String   @id @default(uuid())
+  name              String
+  authProviderOrgId String?  @unique
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  users                      User[]
+  leads                      Lead[]
+  properties                 Property[]
+  owners                     Owner[]
+  contractTemplates          ContractTemplate[]
+  files                      File[]
+  analyticsEvents            AnalyticsEvent[]
+  auditLogs                  AuditLog[]
+  complianceRecords          ComplianceRecord[]
+  externalPhoneNumbers       ExternalPhoneNumber[]
+  voiceIntakes               VoiceIntake[]
+  integrationEvents          IntegrationEvent[]
+  notificationDeliveries     NotificationDelivery[]
+  assignmentCursors          AssignmentCursor[]
+  propertyCharacteristics    PropertyCharacteristic[]
+  propertyTaxRecords         PropertyTaxRecord[]
+  propertyValuationSnapshots PropertyValuationSnapshot[]
+  propertyMortgages          PropertyMortgage[]
+  propertyLiens              PropertyLien[]
+  propertyTransfers          PropertyTransfer[]
+  propertyComps              PropertyComp[]
+  providerPayloadSnapshots   ProviderPayloadSnapshot[]
+  savedSearches              SavedSearch[]
+  searchFilters              SearchFilter[]
+  searchResultCaches         SearchResultCache[]
+  propertyDiscoverySnapshots PropertyDiscoverySnapshot[]
+  sellerProfiles             SellerProfile[]
+  leadTags                   LeadTag[]
+  leadTagAssignments         LeadTagAssignment[]
+  leadAssignments            LeadAssignment[]
+  leadStatusHistories        LeadStatusHistory[]
+  activityTimeline           ActivityTimeline[]
+  deals                      Deal[]
+  dealAnalyses               DealAnalysis[]
+  repairEstimates            RepairEstimate[]
+  offers                     Offer[]
+  buyers                     Buyer[]
+  buyerLists                 BuyerList[]
+  buyerListMembers           BuyerListMember[]
+  dispositionCampaigns       DispositionCampaign[]
+  investorPackets            InvestorPacket[]
+  investorPacketEvents       InvestorPacketEvent[]
+  mediaAssets                MediaAsset[]
+  mediaUploadSessions        MediaUploadSession[]
+  mediaRequests              MediaRequest[]
+  mediaAnalysisResults       MediaAnalysisResult[]
+
+  @@map("organizations")
+}
+
+model User {
+  id             String   @id @default(uuid())
+  organizationId String
+  authProviderId String   @unique
+  name           String
+  email          String   @unique
+  role           UserRole @default(ACQUISITION_REP)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  assignedLeads     Lead[]             @relation("AssignedLeads")
+  activities        LeadActivity[]
+  calls             Call[]
+  followUpTasks     FollowUpTask[]
+  maoCalculations   MaoCalculation[]
+  contractDrafts    ContractDraft[]
+  files             File[]
+  analyticsEvents   AnalyticsEvent[]
+  auditLogs         AuditLog[]
+  complianceRecords ComplianceRecord[]
+  assignmentCursors AssignmentCursor[] @relation("AssignmentCursorLastAssignedUser")
+  mediaAssets       MediaAsset[]       @relation("MediaAssetUploadedBy")
+
+  @@index([organizationId])
+  @@index([role])
+  @@map("users")
+}
+
+model Lead {
+  id             String            @id @default(uuid())
+  organizationId String
+  propertyId     String
+  ownerId        String
+  assignedUserId String?
+  source         String?
+  status         LeadStatus        @default(NEW)
+  qualification  LeadQualification @default(COLD)
+  priority       TaskPriority      @default(MEDIUM)
+  estimatedValue Decimal?          @db.Decimal(12, 2)
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id])
+  owner        Owner        @relation(fields: [ownerId], references: [id])
+  assignedUser User?        @relation("AssignedLeads", fields: [assignedUserId], references: [id])
+
+  scores               LeadScore[]
+  activities           LeadActivity[]
+  calls                Call[]
+  followUpTasks        FollowUpTask[]
+  maoCalculations      MaoCalculation[]
+  comparableProperties ComparableProperty[]
+  contractDrafts       ContractDraft[]
+  files                File[]
+  analyticsEvents      AnalyticsEvent[]
+  complianceRecords    ComplianceRecord[]
+  voiceIntakes         VoiceIntake[]
+  sellerProfiles       SellerProfile[]
+  tagAssignments       LeadTagAssignment[]
+  assignmentHistory    LeadAssignment[]
+  statusHistory        LeadStatusHistory[]
+  activityTimeline     ActivityTimeline[]
+  deals                Deal[]
+  repairEstimates      RepairEstimate[]
+  offers               Offer[]
+  mediaAssets          MediaAsset[]
+  mediaUploadSessions  MediaUploadSession[]
+  mediaRequests        MediaRequest[]
+
+  @@unique([organizationId, propertyId, ownerId])
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([ownerId])
+  @@index([assignedUserId])
+  @@index([status])
+  @@index([qualification])
+  @@index([priority])
+  @@index([source])
+  @@index([createdAt])
+  @@index([organizationId, status])
+  @@index([organizationId, qualification])
+  @@index([organizationId, assignedUserId])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, status, assignedUserId])
+  @@map("leads")
+}
+
+model Property {
+  id                     String    @id @default(uuid())
+  organizationId         String
+  addressLine1           String
+  addressLine2           String?
+  city                   String
+  state                  String
+  zip                    String
+  formattedAddress       String?
+  normalizedAddressLine1 String?
+  normalizedCity         String?
+  normalizedState        String?
+  normalizedZip          String?
+  googlePlaceId          String?
+  geocodedAt             DateTime?
+  county                 String?
+  parcelNumber           String?
+  latitude               Decimal?  @db.Decimal(10, 7)
+  longitude              Decimal?  @db.Decimal(10, 7)
+  propertyType           String?
+  beds                   Int?
+  baths                  Decimal?  @db.Decimal(4, 1)
+  squareFeet             Int?
+  lotSize                Int?
+  yearBuilt              Int?
+  estimatedValue         Decimal?  @db.Decimal(12, 2)
+  lastSaleDate           DateTime?
+  lastSalePrice          Decimal?  @db.Decimal(12, 2)
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  organization        Organization                @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads               Lead[]
+  characteristics     PropertyCharacteristic[]
+  taxRecords          PropertyTaxRecord[]
+  valuationSnapshots  PropertyValuationSnapshot[]
+  mortgages           PropertyMortgage[]
+  liens               PropertyLien[]
+  transfers           PropertyTransfer[]
+  subjectComps        PropertyComp[]              @relation("SubjectPropertyComps")
+  comparableComps     PropertyComp[]              @relation("ComparablePropertyComps")
+  discoverySnapshots  PropertyDiscoverySnapshot[]
+  activityTimeline    ActivityTimeline[]
+  deals               Deal[]
+  repairEstimates     RepairEstimate[]
+  mediaAssets         MediaAsset[]
+  mediaUploadSessions MediaUploadSession[]
+  mediaRequests       MediaRequest[]
+
+  @@index([organizationId])
+  @@index([city, state, zip])
+  @@index([organizationId, city, state, zip])
+  @@index([organizationId, normalizedAddressLine1, normalizedZip])
+  @@index([googlePlaceId])
+  @@index([parcelNumber])
+  @@index([zip])
+  @@map("properties")
+}
+
+model Owner {
+  id                   String   @id @default(uuid())
+  organizationId       String
+  fullName             String
+  mailingAddress       String?
+  mailingCity          String?
+  mailingState         String?
+  mailingZip           String?
+  isAbsenteeOwner      Boolean  @default(false)
+  ownershipLengthYears Int?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leads            Lead[]
+  contacts         Contact[]
+  sellerProfiles   SellerProfile[]
+  activityTimeline ActivityTimeline[]
+  deals            Deal[]
+
+  @@index([organizationId])
+  @@index([fullName])
+  @@index([mailingZip])
+  @@index([fullName, mailingZip])
+  @@index([organizationId, fullName, mailingZip])
+  @@map("owners")
+}
+
+model Contact {
+  id              String      @id @default(uuid())
+  ownerId         String
+  type            ContactType
+  value           String
+  label           String?
+  confidenceScore Int?
+  isPrimary       Boolean     @default(false)
+  isDoNotCall     Boolean     @default(false)
+  dncCheckedAt    DateTime?
+  dncSource       String?
+  source          String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  owner             Owner              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  calls             Call[]
+  complianceRecords ComplianceRecord[]
+
+  @@unique([ownerId, type, value])
+  @@index([ownerId])
+  @@index([type])
+  @@index([value])
+  @@index([isDoNotCall])
+  @@map("contacts")
+}
+
+model LeadScore {
+  id                  String            @id @default(uuid())
+  leadId              String
+  motivationScore     Int?
+  equityScore         Int?
+  distressScore       Int?
+  contactabilityScore Int?
+  dealPotentialScore  Int?
+  totalScore          Int
+  classification      LeadQualification
+  reasons             Json?
+  createdAt           DateTime          @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([classification])
+  @@index([totalScore])
+  @@index([createdAt])
+  @@map("lead_scores")
+}
+
+model LeadActivity {
+  id          String       @id @default(uuid())
+  leadId      String
+  userId      String?
+  type        ActivityType
+  title       String
+  description String?
+  metadata    Json?
+  createdAt   DateTime     @default(now())
+
+  lead Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user User? @relation(fields: [userId], references: [id])
+
+  @@index([leadId])
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+  @@index([leadId, createdAt])
+  @@map("lead_activities")
+}
+
+model Call {
+  id                String           @id @default(uuid())
+  leadId            String
+  userId            String?
+  contactId         String?
+  provider          String           @default("twilio")
+  providerCallId    String?          @unique
+  direction         CallDirection
+  status            CallStatus
+  durationSeconds   Int?
+  recordingUrl      String?
+  transcript        String?
+  aiSummary         String?
+  aiExtractedFields Json?
+  disposition       CallDisposition?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  lead    Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user    User?    @relation(fields: [userId], references: [id])
+  contact Contact? @relation(fields: [contactId], references: [id])
+
+  @@index([leadId])
+  @@index([userId])
+  @@index([contactId])
+  @@index([status])
+  @@index([disposition])
+  @@index([createdAt])
+  @@map("calls")
+}
+
+model FollowUpTask {
+  id             String       @id @default(uuid())
+  leadId         String
+  assignedUserId String?
+  title          String
+  dueDate        DateTime
+  status         TaskStatus   @default(OPEN)
+  priority       TaskPriority @default(MEDIUM)
+  createdAt      DateTime     @default(now())
+  completedAt    DateTime?
+
+  lead         Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  assignedUser User? @relation(fields: [assignedUserId], references: [id])
+
+  @@index([leadId])
+  @@index([assignedUserId])
+  @@index([dueDate])
+  @@index([status])
+  @@index([priority])
+  @@index([assignedUserId, status, dueDate])
+  @@map("follow_up_tasks")
+}
+
+model MaoCalculation {
+  id                  String   @id @default(uuid())
+  leadId              String
+  arv                 Decimal  @db.Decimal(12, 2)
+  repairEstimate      Decimal  @db.Decimal(12, 2)
+  investorRulePercent Decimal  @db.Decimal(5, 2)
+  assignmentFee       Decimal  @db.Decimal(12, 2)
+  closingCosts        Decimal  @db.Decimal(12, 2)
+  maxAllowableOffer   Decimal  @db.Decimal(12, 2)
+  spread              Decimal? @db.Decimal(12, 2)
+  notes               String?
+  createdById         String?
+  createdAt           DateTime @default(now())
+
+  lead      Lead  @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  createdBy User? @relation(fields: [createdById], references: [id])
+
+  @@index([leadId])
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("mao_calculations")
+}
+
+model ComparableProperty {
+  id                     String    @id @default(uuid())
+  leadId                 String
+  address                String
+  city                   String
+  state                  String
+  zip                    String
+  formattedAddress       String?
+  normalizedAddressLine1 String?
+  normalizedCity         String?
+  normalizedState        String?
+  normalizedZip          String?
+  googlePlaceId          String?
+  latitude               Decimal?  @db.Decimal(10, 7)
+  longitude              Decimal?  @db.Decimal(10, 7)
+  geocodedAt             DateTime?
+  distanceMiles          Decimal?  @db.Decimal(6, 2)
+  beds                   Int?
+  baths                  Decimal?  @db.Decimal(4, 1)
+  squareFeet             Int?
+  salePrice              Decimal?  @db.Decimal(12, 2)
+  saleDate               DateTime?
+  pricePerSqft           Decimal?  @db.Decimal(10, 2)
+  source                 String?
+  createdAt              DateTime  @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId])
+  @@index([zip])
+  @@index([leadId, normalizedAddressLine1, normalizedZip])
+  @@index([saleDate])
+  @@index([source])
+  @@map("comparable_properties")
+}
+
+model ContractTemplate {
+  id             String               @id @default(uuid())
+  organizationId String
+  name           String
+  type           ContractTemplateType
+  templateBody   String
+  isActive       Boolean              @default(true)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  drafts       ContractDraft[]
+
+  @@index([organizationId])
+  @@index([type])
+  @@index([isActive])
+  @@map("contract_templates")
+}
+
+model ContractDraft {
+  id              String              @id @default(uuid())
+  leadId          String
+  templateId      String
+  status          ContractDraftStatus @default(DRAFT)
+  generatedFileId String?
+  purchasePrice   Decimal?            @db.Decimal(12, 2)
+  buyerName       String?
+  sellerName      String?
+  propertyAddress String?
+  createdById     String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  lead          Lead             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  template      ContractTemplate @relation(fields: [templateId], references: [id])
+  generatedFile File?            @relation(fields: [generatedFileId], references: [id])
+  createdBy     User?            @relation(fields: [createdById], references: [id])
+
+  @@index([leadId])
+  @@index([templateId])
+  @@index([status])
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("contract_drafts")
+}
+
+model File {
+  id             String   @id @default(uuid())
+  organizationId String
+  leadId         String?
+  uploadedById   String?
+  fileName       String
+  fileType       String?
+  storageKey     String
+  url            String?
+  createdAt      DateTime @default(now())
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead           Lead?           @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  uploadedBy     User?           @relation(fields: [uploadedById], references: [id])
+  contractDrafts ContractDraft[]
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([uploadedById])
+  @@index([storageKey])
+  @@map("files")
+}
+
+model AnalyticsEvent {
+  id             String             @id @default(uuid())
+  organizationId String
+  leadId         String?
+  userId         String?
+  eventType      AnalyticsEventType
+  source         String?
+  metadata       Json?
+  occurredAt     DateTime           @default(now())
+  createdAt      DateTime           @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([userId])
+  @@index([eventType])
+  @@index([occurredAt])
+  @@index([organizationId, eventType, occurredAt])
+  @@index([organizationId, userId, occurredAt])
+  @@index([organizationId, leadId])
+  @@map("analytics_events")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid())
+  organizationId String
+  userId         String?
+  entityType     String
+  entityId       String
+  action         String
+  before         Json?
+  after          Json?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id])
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([organizationId, entityType, entityId])
+  @@map("audit_logs")
+}
+
+model ComplianceRecord {
+  id             String         @id @default(uuid())
+  organizationId String
+  leadId         String?
+  contactId      String?
+  type           ComplianceType
+  status         String
+  source         String?
+  notes          String?
+  metadata       Json?
+  deliveredAt    DateTime?
+  acceptedAt     DateTime?
+  checkedAt      DateTime?
+  createdById    String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  contact      Contact?     @relation(fields: [contactId], references: [id])
+  createdBy    User?        @relation(fields: [createdById], references: [id])
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([contactId])
+  @@index([type])
+  @@index([status])
+  @@index([checkedAt])
+  @@index([createdAt])
+  @@map("compliance_records")
+}
+
+model ExternalPhoneNumber {
+  id                    String   @id @default(uuid())
+  organizationId        String
+  provider              String
+  providerPhoneNumberId String?
+  phoneNumber           String
+  label                 String?
+  isActive              Boolean  @default(true)
+  metadata              Json?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  voiceIntakes VoiceIntake[]
+
+  @@unique([provider, providerPhoneNumberId])
+  @@unique([provider, phoneNumber])
+  @@index([organizationId])
+  @@index([phoneNumber])
+  @@map("external_phone_numbers")
+}
+
+model VoiceIntake {
+  id                     String            @id @default(uuid())
+  organizationId         String
+  externalPhoneNumberId  String?
+  leadId                 String?
+  provider               String
+  providerCallId         String            @unique
+  providerConversationId String?
+  callerPhone            String?
+  businessPhone          String?
+  status                 VoiceIntakeStatus @default(RECEIVED)
+  eventType              String?
+  summary                String?
+  transcript             String?
+  recordingUrl           String?
+  structuredFields       Json?
+  reviewReason           String?
+  metadata               Json?
+  receivedAt             DateTime          @default(now())
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  organization           Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  externalPhoneNumber    ExternalPhoneNumber?   @relation(fields: [externalPhoneNumberId], references: [id])
+  lead                   Lead?                  @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  notificationDeliveries NotificationDelivery[]
+
+  @@index([organizationId])
+  @@index([externalPhoneNumberId])
+  @@index([leadId])
+  @@index([callerPhone])
+  @@index([businessPhone])
+  @@index([status])
+  @@index([eventType])
+  @@index([receivedAt])
+  @@map("voice_intakes")
+}
+
+model IntegrationEvent {
+  id              String                 @id @default(uuid())
+  organizationId  String?
+  provider        String
+  providerEventId String
+  eventType       String
+  status          IntegrationEventStatus @default(PENDING)
+  payload         Json
+  error           String?
+  receivedAt      DateTime               @default(now())
+  processedAt     DateTime?
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerEventId, eventType])
+  @@index([organizationId])
+  @@index([provider])
+  @@index([eventType])
+  @@index([status])
+  @@index([receivedAt])
+  @@map("integration_events")
+}
+
+model NotificationDelivery {
+  id                String              @id @default(uuid())
+  organizationId    String
+  voiceIntakeId     String?
+  leadId            String?
+  provider          String
+  channel           NotificationChannel
+  recipient         String
+  status            NotificationStatus  @default(PENDING)
+  subject           String?
+  body              String
+  providerMessageId String?
+  error             String?
+  sentAt            DateTime?
+  createdAt         DateTime            @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  voiceIntake  VoiceIntake? @relation(fields: [voiceIntakeId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([voiceIntakeId])
+  @@index([leadId])
+  @@index([channel])
+  @@index([status])
+  @@index([createdAt])
+  @@map("notification_deliveries")
+}
+
+model AssignmentCursor {
+  id                 String   @id @default(uuid())
+  organizationId     String
+  name               String
+  lastAssignedUserId String?
+  position           Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lastAssignedUser User?        @relation("AssignmentCursorLastAssignedUser", fields: [lastAssignedUserId], references: [id])
+
+  @@unique([organizationId, name])
+  @@index([lastAssignedUserId])
+  @@map("assignment_cursors")
+}
+
+model PropertyCharacteristic {
+  id               String    @id @default(uuid())
+  organizationId   String
+  propertyId       String
+  propertyClass    String?
+  propertyType     String?
+  landUseCode      String?
+  zoning           String?
+  totalRooms       Int?
+  bedrooms         Int?
+  bathrooms        Decimal?  @db.Decimal(4, 1)
+  livingArea       Int?
+  buildingArea     Int?
+  taxableArea      Int?
+  garageArea       Int?
+  lotSize          Int?
+  yearBuilt        Int?
+  stories          Decimal?  @db.Decimal(4, 1)
+  conditionGrade   String?
+  heatingType      String?
+  coolingType      String?
+  roofType         String?
+  basementType     String?
+  waterSource      String?
+  sewerType        String?
+  legalDescription String?
+  source           String?
+  rawData          Json?
+  createdById      String?
+  updatedById      String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([propertyType])
+  @@index([zoning])
+  @@map("property_characteristics")
+}
+
+model PropertyTaxRecord {
+  id                       String    @id @default(uuid())
+  organizationId           String
+  propertyId               String
+  taxYear                  Int
+  assessmentYear           Int?
+  assessedTotalValue       Decimal?  @db.Decimal(12, 2)
+  assessedLandValue        Decimal?  @db.Decimal(12, 2)
+  assessedImprovementValue Decimal?  @db.Decimal(12, 2)
+  marketTotalValue         Decimal?  @db.Decimal(12, 2)
+  marketLandValue          Decimal?  @db.Decimal(12, 2)
+  marketImprovementValue   Decimal?  @db.Decimal(12, 2)
+  annualTaxAmount          Decimal?  @db.Decimal(12, 2)
+  jurisdiction             String?
+  delinquentAmount         Decimal?  @db.Decimal(12, 2)
+  isTaxDelinquent          Boolean   @default(false)
+  source                   String?
+  rawData                  Json?
+  createdById              String?
+  updatedById              String?
+  deletedAt                DateTime?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, taxYear])
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([taxYear])
+  @@index([isTaxDelinquent])
+  @@map("property_tax_records")
+}
+
+model PropertyValuationSnapshot {
+  id              String    @id @default(uuid())
+  organizationId  String
+  propertyId      String
+  estimatedValue  Decimal?  @db.Decimal(12, 2)
+  arv             Decimal?  @db.Decimal(12, 2)
+  lowValue        Decimal?  @db.Decimal(12, 2)
+  highValue       Decimal?  @db.Decimal(12, 2)
+  confidenceScore Int?
+  valuePerSqft    Decimal?  @db.Decimal(10, 2)
+  source          String?
+  providerRunId   String?
+  rawData         Json?
+  effectiveAt     DateTime  @default(now())
+  createdById     String?
+  updatedById     String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([estimatedValue])
+  @@index([effectiveAt])
+  @@map("property_valuation_snapshots")
+}
+
+model PropertyMortgage {
+  id               String    @id @default(uuid())
+  organizationId   String
+  propertyId       String
+  lenderName       String?
+  borrowerName     String?
+  loanAmount       Decimal?  @db.Decimal(12, 2)
+  estimatedBalance Decimal?  @db.Decimal(12, 2)
+  recordingDate    DateTime?
+  maturityDate     DateTime?
+  documentNumber   String?
+  loanType         String?
+  position         Int?
+  isOpen           Boolean   @default(true)
+  source           String?
+  rawData          Json?
+  createdById      String?
+  updatedById      String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([isOpen])
+  @@index([recordingDate])
+  @@map("property_mortgages")
+}
+
+model PropertyLien {
+  id             String    @id @default(uuid())
+  organizationId String
+  propertyId     String
+  lienType       String?
+  creditorName   String?
+  amount         Decimal?  @db.Decimal(12, 2)
+  recordingDate  DateTime?
+  releaseDate    DateTime?
+  documentNumber String?
+  isOpen         Boolean   @default(true)
+  source         String?
+  rawData        Json?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([lienType])
+  @@index([isOpen])
+  @@map("property_liens")
+}
+
+model PropertyTransfer {
+  id             String    @id @default(uuid())
+  organizationId String
+  propertyId     String
+  saleDate       DateTime?
+  recordingDate  DateTime?
+  salePrice      Decimal?  @db.Decimal(12, 2)
+  buyerName      String?
+  sellerName     String?
+  deedType       String?
+  documentNumber String?
+  isArmsLength   Boolean?
+  source         String?
+  rawData        Json?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([saleDate])
+  @@index([recordingDate])
+  @@map("property_transfers")
+}
+
+model PropertyComp {
+  id                   String    @id @default(uuid())
+  organizationId       String
+  subjectPropertyId    String
+  comparablePropertyId String?
+  addressLine1         String
+  city                 String
+  state                String
+  zip                  String
+  latitude             Decimal?  @db.Decimal(10, 7)
+  longitude            Decimal?  @db.Decimal(10, 7)
+  distanceMiles        Decimal?  @db.Decimal(6, 2)
+  beds                 Int?
+  baths                Decimal?  @db.Decimal(4, 1)
+  squareFeet           Int?
+  salePrice            Decimal?  @db.Decimal(12, 2)
+  saleDate             DateTime?
+  pricePerSqft         Decimal?  @db.Decimal(10, 2)
+  source               String?
+  rawData              Json?
+  createdById          String?
+  updatedById          String?
+  deletedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  subjectProperty    Property     @relation("SubjectPropertyComps", fields: [subjectPropertyId], references: [id], onDelete: Cascade)
+  comparableProperty Property?    @relation("ComparablePropertyComps", fields: [comparablePropertyId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([subjectPropertyId])
+  @@index([comparablePropertyId])
+  @@index([saleDate])
+  @@index([source])
+  @@map("property_comps")
+}
+
+model ProviderPayloadSnapshot {
+  id             String    @id @default(uuid())
+  organizationId String
+  provider       String
+  entityType     String
+  entityId       String?
+  externalId     String?
+  payload        Json
+  payloadHash    String?
+  fetchedAt      DateTime  @default(now())
+  expiresAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([provider])
+  @@index([entityType, entityId])
+  @@index([externalId])
+  @@index([expiresAt])
+  @@map("provider_payload_snapshots")
+}
+
+model SavedSearch {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  description    String?
+  scope          String    @default("discovery")
+  location       Json?
+  viewport       Json?
+  polygon        Json?
+  filters        Json
+  sort           String?
+  isShared       Boolean   @default(false)
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  filterRows   SearchFilter[]
+
+  @@index([organizationId])
+  @@index([scope])
+  @@index([createdById])
+  @@index([deletedAt])
+  @@map("saved_searches")
+}
+
+model SearchFilter {
+  id             String    @id @default(uuid())
+  organizationId String
+  savedSearchId  String?
+  filterKey      String
+  operator       String?
+  value          Json
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  savedSearch  SavedSearch? @relation(fields: [savedSearchId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([savedSearchId])
+  @@index([filterKey])
+  @@map("search_filters")
+}
+
+model SearchResultCache {
+  id             String    @id @default(uuid())
+  organizationId String
+  cacheKey       String
+  request        Json
+  response       Json
+  resultCount    Int
+  provider       String?
+  expiresAt      DateTime
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, cacheKey])
+  @@index([organizationId])
+  @@index([expiresAt])
+  @@map("search_result_cache")
+}
+
+model PropertyDiscoverySnapshot {
+  id             String    @id @default(uuid())
+  organizationId String
+  propertyId     String
+  provider       String
+  badges         Json?
+  metrics        Json?
+  ownerSummary   Json?
+  rawData        Json?
+  expiresAt      DateTime?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property     Property     @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([provider])
+  @@index([expiresAt])
+  @@map("property_discovery_snapshots")
+}
+
+model SellerProfile {
+  id                     String    @id @default(uuid())
+  organizationId         String
+  ownerId                String
+  leadId                 String?
+  motivation             String?
+  timeline               String?
+  askingPrice            Decimal?  @db.Decimal(12, 2)
+  conditionNotes         String?
+  preferredContactMethod String?
+  lastContactedAt        DateTime?
+  source                 String?
+  createdById            String?
+  updatedById            String?
+  deletedAt              DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  owner               Owner                @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  lead                Lead?                @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  mediaUploadSessions MediaUploadSession[]
+  mediaRequests       MediaRequest[]
+
+  @@index([organizationId])
+  @@index([ownerId])
+  @@index([leadId])
+  @@index([lastContactedAt])
+  @@map("seller_profiles")
+}
+
+model LeadTag {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  color          String?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization    Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leadAssignments LeadTagAssignment[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("lead_tags")
+}
+
+model LeadTagAssignment {
+  id             String    @id @default(uuid())
+  organizationId String
+  leadId         String
+  tagId          String
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  tag          LeadTag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([leadId, tagId])
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([tagId])
+  @@map("lead_tag_assignments")
+}
+
+model LeadAssignment {
+  id             String    @id @default(uuid())
+  organizationId String
+  leadId         String
+  assignedUserId String?
+  assignedById   String?
+  reason         String?
+  isActive       Boolean   @default(true)
+  assignedAt     DateTime  @default(now())
+  releasedAt     DateTime?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([assignedUserId])
+  @@index([isActive])
+  @@map("lead_assignments")
+}
+
+model LeadStatusHistory {
+  id             String      @id @default(uuid())
+  organizationId String
+  leadId         String
+  fromStatus     LeadStatus?
+  toStatus       LeadStatus
+  changedById    String?
+  reason         String?
+  metadata       Json?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([leadId])
+  @@index([toStatus])
+  @@index([createdAt])
+  @@map("lead_status_history")
+}
+
+model ActivityTimeline {
+  id                    String    @id @default(uuid())
+  organizationId        String
+  leadId                String?
+  propertyId            String?
+  ownerId               String?
+  dealId                String?
+  offerId               String?
+  buyerId               String?
+  mediaAssetId          String?
+  dispositionCampaignId String?
+  userId                String?
+  type                  String
+  title                 String
+  description           String?
+  metadata              Json?
+  occurredAt            DateTime  @default(now())
+  createdById           String?
+  updatedById           String?
+  deletedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  lead                Lead?                @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  property            Property?            @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  owner               Owner?               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  deal                Deal?                @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  offer               Offer?               @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  buyer               Buyer?               @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+  mediaAsset          MediaAsset?          @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+  dispositionCampaign DispositionCampaign? @relation(fields: [dispositionCampaignId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([leadId, occurredAt])
+  @@index([propertyId, occurredAt])
+  @@index([ownerId, occurredAt])
+  @@index([dealId, occurredAt])
+  @@index([buyerId, occurredAt])
+  @@index([type])
+  @@index([occurredAt])
+  @@map("activity_timeline")
+}
+
+model Deal {
+  id              String     @id @default(uuid())
+  organizationId  String
+  propertyId      String
+  leadId          String?
+  ownerId         String?
+  title           String
+  status          DealStatus @default(DRAFT)
+  stage           String     @default("analysis")
+  exitStrategy    String?
+  assignedUserId  String?
+  targetCloseDate DateTime?
+  notes           String?
+  createdById     String?
+  updatedById     String?
+  deletedAt       DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  organization         Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property             Property              @relation(fields: [propertyId], references: [id])
+  lead                 Lead?                 @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  owner                Owner?                @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  analyses             DealAnalysis[]
+  repairEstimates      RepairEstimate[]
+  offers               Offer[]
+  dispositionCampaigns DispositionCampaign[]
+  investorPackets      InvestorPacket[]
+  activityTimeline     ActivityTimeline[]
+  mediaAssets          MediaAsset[]
+  mediaUploadSessions  MediaUploadSession[]
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([leadId])
+  @@index([ownerId])
+  @@index([status])
+  @@index([stage])
+  @@index([assignedUserId])
+  @@map("deals")
+}
+
+model DealAnalysis {
+  id              String    @id @default(uuid())
+  organizationId  String
+  dealId          String
+  arv             Decimal?  @db.Decimal(12, 2)
+  mao             Decimal?  @db.Decimal(12, 2)
+  repairEstimate  Decimal?  @db.Decimal(12, 2)
+  equity          Decimal?  @db.Decimal(12, 2)
+  mortgageBalance Decimal?  @db.Decimal(12, 2)
+  offerLow        Decimal?  @db.Decimal(12, 2)
+  offerHigh       Decimal?  @db.Decimal(12, 2)
+  exitStrategy    String?
+  confidenceScore Int?
+  inputs          Json?
+  createdById     String?
+  updatedById     String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal         Deal         @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([dealId])
+  @@index([createdAt])
+  @@map("deal_analysis")
+}
+
+model RepairEstimate {
+  id             String    @id @default(uuid())
+  organizationId String
+  dealId         String?
+  propertyId     String?
+  leadId         String?
+  scope          String?
+  lowEstimate    Decimal?  @db.Decimal(12, 2)
+  highEstimate   Decimal?  @db.Decimal(12, 2)
+  totalEstimate  Decimal?  @db.Decimal(12, 2)
+  lineItems      Json?
+  source         String?
+  notes          String?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal         Deal?        @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  property     Property?    @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  lead         Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([dealId])
+  @@index([propertyId])
+  @@index([leadId])
+  @@map("repair_estimates")
+}
+
+model Offer {
+  id             String      @id @default(uuid())
+  organizationId String
+  dealId         String
+  leadId         String?
+  amount         Decimal     @db.Decimal(12, 2)
+  status         OfferStatus @default(DRAFT)
+  sellerName     String?
+  buyerName      String?
+  terms          Json?
+  sentAt         DateTime?
+  acceptedAt     DateTime?
+  rejectedAt     DateTime?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  organization     Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal             Deal               @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  lead             Lead?              @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  activityTimeline ActivityTimeline[]
+
+  @@index([organizationId])
+  @@index([dealId])
+  @@index([leadId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("offers")
+}
+
+model Buyer {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  companyName    String?
+  email          String?
+  phone          String?
+  markets        String[]
+  buyBox         Json?
+  isActive       Boolean   @default(true)
+  notes          String?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  listMemberships  BuyerListMember[]
+  packetEvents     InvestorPacketEvent[]
+  activityTimeline ActivityTimeline[]
+
+  @@index([organizationId])
+  @@index([email])
+  @@index([phone])
+  @@index([isActive])
+  @@map("buyers")
+}
+
+model BuyerList {
+  id             String    @id @default(uuid())
+  organizationId String
+  name           String
+  description    String?
+  criteria       Json?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members      BuyerListMember[]
+  campaigns    DispositionCampaign[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+  @@map("buyer_lists")
+}
+
+model BuyerListMember {
+  id             String    @id @default(uuid())
+  organizationId String
+  buyerListId    String
+  buyerId        String
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  buyerList    BuyerList    @relation(fields: [buyerListId], references: [id], onDelete: Cascade)
+  buyer        Buyer        @relation(fields: [buyerId], references: [id], onDelete: Cascade)
+
+  @@unique([buyerListId, buyerId])
+  @@index([organizationId])
+  @@index([buyerListId])
+  @@index([buyerId])
+  @@map("buyer_list_members")
+}
+
+model DispositionCampaign {
+  id             String                    @id @default(uuid())
+  organizationId String
+  dealId         String?
+  buyerListId    String?
+  name           String
+  status         DispositionCampaignStatus @default(DRAFT)
+  subject        String?
+  message        String?
+  sentAt         DateTime?
+  completedAt    DateTime?
+  metadata       Json?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal             Deal?                 @relation(fields: [dealId], references: [id], onDelete: SetNull)
+  buyerList        BuyerList?            @relation(fields: [buyerListId], references: [id], onDelete: SetNull)
+  investorPackets  InvestorPacket[]
+  events           InvestorPacketEvent[]
+  activityTimeline ActivityTimeline[]
+
+  @@index([organizationId])
+  @@index([dealId])
+  @@index([buyerListId])
+  @@index([status])
+  @@map("disposition_campaigns")
+}
+
+model InvestorPacket {
+  id              String               @id @default(uuid())
+  organizationId  String
+  dealId          String
+  campaignId      String?
+  publicSlug      String               @unique
+  title           String
+  summary         String?
+  content         Json?
+  generatedFileId String?
+  status          InvestorPacketStatus @default(DRAFT)
+  publishedAt     DateTime?
+  createdById     String?
+  updatedById     String?
+  deletedAt       DateTime?
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  deal         Deal                  @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  campaign     DispositionCampaign?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  events       InvestorPacketEvent[]
+
+  @@index([organizationId])
+  @@index([dealId])
+  @@index([campaignId])
+  @@index([status])
+  @@map("investor_packets")
+}
+
+model InvestorPacketEvent {
+  id               String                  @id @default(uuid())
+  organizationId   String
+  investorPacketId String
+  campaignId       String?
+  buyerId          String?
+  eventType        InvestorPacketEventType
+  metadata         Json?
+  occurredAt       DateTime                @default(now())
+  createdById      String?
+  updatedById      String?
+  deletedAt        DateTime?
+  createdAt        DateTime                @default(now())
+  updatedAt        DateTime                @updatedAt
+
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  investorPacket InvestorPacket       @relation(fields: [investorPacketId], references: [id], onDelete: Cascade)
+  campaign       DispositionCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  buyer          Buyer?               @relation(fields: [buyerId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([investorPacketId])
+  @@index([campaignId])
+  @@index([buyerId])
+  @@index([eventType])
+  @@index([occurredAt])
+  @@map("investor_packet_events")
+}
+
+model MediaAsset {
+  id             String         @id @default(uuid())
+  organizationId String
+  propertyId     String?
+  leadId         String?
+  dealId         String?
+  uploadedById   String?
+  kind           MediaAssetKind @default(OTHER)
+  fileName       String
+  contentType    String?
+  fileSize       Int?
+  storageKey     String
+  checksum       String?
+  caption        String?
+  source         String?
+  isPrivate      Boolean        @default(true)
+  metadata       Json?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization     Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property         Property?             @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  lead             Lead?                 @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  deal             Deal?                 @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  uploadedBy       User?                 @relation("MediaAssetUploadedBy", fields: [uploadedById], references: [id], onDelete: SetNull)
+  analysisResults  MediaAnalysisResult[]
+  activityTimeline ActivityTimeline[]
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([leadId])
+  @@index([dealId])
+  @@index([uploadedById])
+  @@index([kind])
+  @@index([storageKey])
+  @@map("media_assets")
+}
+
+model MediaUploadSession {
+  id              String              @id @default(uuid())
+  organizationId  String
+  mediaRequestId  String?
+  propertyId      String?
+  leadId          String?
+  dealId          String?
+  sellerProfileId String?
+  tokenHash       String
+  status          UploadSessionStatus @default(PENDING)
+  uploadUrl       String?
+  expiresAt       DateTime
+  completedAt     DateTime?
+  metadata        Json?
+  createdById     String?
+  updatedById     String?
+  deletedAt       DateTime?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  organization  Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  mediaRequest  MediaRequest?  @relation(fields: [mediaRequestId], references: [id], onDelete: SetNull)
+  property      Property?      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  lead          Lead?          @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  deal          Deal?          @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  sellerProfile SellerProfile? @relation(fields: [sellerProfileId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([mediaRequestId])
+  @@index([propertyId])
+  @@index([leadId])
+  @@index([dealId])
+  @@index([sellerProfileId])
+  @@index([status])
+  @@index([expiresAt])
+  @@map("media_upload_sessions")
+}
+
+model MediaRequest {
+  id              String             @id @default(uuid())
+  organizationId  String
+  propertyId      String?
+  leadId          String?
+  sellerProfileId String?
+  requestedById   String?
+  recipientName   String?
+  recipientPhone  String?
+  recipientEmail  String?
+  status          MediaRequestStatus @default(DRAFT)
+  message         String?
+  expiresAt       DateTime?
+  completedAt     DateTime?
+  metadata        Json?
+  createdById     String?
+  updatedById     String?
+  deletedAt       DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  organization   Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  property       Property?            @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  lead           Lead?                @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  sellerProfile  SellerProfile?       @relation(fields: [sellerProfileId], references: [id], onDelete: SetNull)
+  uploadSessions MediaUploadSession[]
+
+  @@index([organizationId])
+  @@index([propertyId])
+  @@index([leadId])
+  @@index([sellerProfileId])
+  @@index([requestedById])
+  @@index([status])
+  @@map("media_requests")
+}
+
+model MediaAnalysisResult {
+  id             String              @id @default(uuid())
+  organizationId String
+  mediaAssetId   String
+  provider       String
+  status         MediaAnalysisStatus @default(PENDING)
+  conditionScore Int?
+  repairEstimate Decimal?            @db.Decimal(12, 2)
+  labels         Json?
+  summary        String?
+  rawResult      Json?
+  createdById    String?
+  updatedById    String?
+  deletedAt      DateTime?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  mediaAsset   MediaAsset   @relation(fields: [mediaAssetId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([mediaAssetId])
+  @@index([provider])
+  @@index([status])
+  @@map("media_analysis_results")
+}
