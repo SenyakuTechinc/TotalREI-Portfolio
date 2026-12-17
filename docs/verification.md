@@ -33,4 +33,4 @@ The browser tests exercise manual intake, CSV persistence, discovery, property n
 
 The browser runner used a local Chromium executable. PostgreSQL 19 initialized via Prisma schema sync powered the API tests. The SQL migration check ran separately with a PostGIS extension. The Compose YAML parsed successfully. Running those exact images, live Clerk authentication, provider delivery and external infrastructure remain outside these results.
 
-The repository carries an MIT license. Check third-party notices when redistributing dependencies, especially caniuse-lite data, Lightning CSS and libvips binaries. Version overrides for build and configuration packages address advisory findings. Recheck them after upstream upgrades and rerun generation, tests and builds.
+See the [project license](../LICENSE) for the terms that apply to this version. Check third-party notices when redistributing dependencies, especially caniuse-lite data, Lightning CSS and libvips binaries. Version overrides for build and configuration packages address advisory findings. Recheck them after upstream upgrades and rerun generation, tests and builds.
