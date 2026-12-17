@@ -1,21 +1,123 @@
-MIT License
+SENYAKU TECH PORTFOLIO EVALUATION LICENSE
+Version 1.0
 
-Copyright (c) 2026 SenyakuTechinc
+Copyright (c) 2026 Senyaku Tech, Inc.
+All Rights Reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. PURPOSE
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+This software and its associated documentation, source code,
+designs, architecture, and related materials (collectively,
+the "Software") are made publicly available for professional
+portfolio demonstration, technical assessment, and evaluation
+purposes only.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. GRANT OF LIMITED LICENSE
+
+Subject to the terms of this License, Senyaku Tech, Inc. grants
+you a limited, non-exclusive, non-transferable, royalty-free
+license to:
+
+a. View and inspect the Software.
+b. Download and clone the Software for evaluation purposes.
+c. Execute the Software locally for technical assessment.
+d. Run automated tests and evaluate functionality.
+e. Review the Software in connection with employment,
+   recruitment, investment, or potential business partnerships.
+f. Make temporary local modifications solely as necessary
+   for evaluation and testing.
+
+3. RESTRICTIONS
+
+Except as expressly permitted by this License, applicable law,
+or the applicable hosting platform's terms, you may not,
+without prior written authorization from Senyaku Tech, Inc.:
+
+a. Use the Software for commercial or revenue-generating
+   purposes outside the evaluation activities permitted above.
+b. Sell, sublicense, lease, or otherwise commercialize
+   the Software.
+c. Redistribute the Software or derivative works.
+d. Incorporate the Software into another product, service,
+   application, or commercial offering.
+e. Deploy the Software in a production environment.
+f. Offer the Software as a hosted or software-as-a-service
+   solution.
+g. Remove, alter, or obscure copyright notices, attribution,
+   or proprietary markings.
+h. Use the Software to develop or operate a competing product
+   or service beyond the scope of permitted evaluation.
+i. Use the Software to train or fine-tune artificial
+   intelligence or machine learning models.
+
+4. INTELLECTUAL PROPERTY
+
+All rights, title, and interest in the Software owned by
+Senyaku Tech, Inc. remain the exclusive property of
+Senyaku Tech, Inc.
+
+No ownership rights, patent licenses, trademark rights,
+or other intellectual property rights are granted except
+as expressly stated in this License.
+
+5. THIRD-PARTY COMPONENTS
+
+Third-party libraries, frameworks, dependencies, and other
+materials included in or used by the Software remain subject
+to their respective licenses.
+
+Nothing in this License restricts rights independently
+granted under those licenses.
+
+6. PUBLIC REPOSITORY ACCESS
+
+Public availability of the Software does not constitute
+a dedication to the public domain or an unrestricted grant
+of usage rights.
+
+Users retain any rights granted under the applicable
+repository hosting platform's terms of service.
+
+7. PRIOR LICENSES
+
+This License applies to versions of the Software distributed
+under its terms. It does not revoke or restrict rights
+previously granted under an earlier license.
+
+8. TERMINATION
+
+The permissions granted under this License automatically
+terminate upon violation of its terms.
+
+Upon termination, you must cease all use of the Software
+under this License and delete copies in your possession,
+except where retention is permitted by applicable law or
+independent licensing rights.
+
+9. DISCLAIMER OF WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE, AND NON-INFRINGEMENT.
+
+10. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW,
+SENYAKU TECH, INC. SHALL NOT BE LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY ARISING FROM THE USE OF,
+OR INABILITY TO USE, THE SOFTWARE.
+
+11. COMMERCIAL LICENSING
+
+Commercial licensing, distribution rights, production use,
+and other permissions beyond the scope of this License
+require a separate written agreement with Senyaku Tech, Inc.
+
+12. RESERVATION OF RIGHTS
+
+All rights not expressly granted herein are reserved
+by Senyaku Tech, Inc.
+
+Copyright (c) 2026 Senyaku Tech, Inc.
+All Rights Reserved.
